@@ -54,9 +54,10 @@ is drawn in the browser.
   Korean readers get the Korean line and the `?lang=ko` link, everyone else
   the English one, since posts are only written in those two.
 - `vite.config.ts` pre-renders semantic HTML into `dist/index.html`, injects
-  JSON-LD structured data, and emits `dist/index.md` and `dist/index.ko.md`
-  from `src/i18n.ts` and `src/articles.ts` so crawlers and Markdown-preferring
-  agents can read the homepage without executing JavaScript.
+  JSON-LD structured data, builds the static privacy pages at `/privacy` and
+  `/privacy/ko` from `src/privacy.ts`, and emits `dist/index.md`,
+  `dist/index.ko.md`, `dist/privacy.md`, and `dist/privacy.ko.md` so crawlers
+  and Markdown-preferring agents can read the site without executing JavaScript.
 - `src/index.css` holds the look. Surfaces and inks are the yeowool palette;
   the thread and the red plus are the only colour. The type is Gaegu Light,
   bundled from `@fontsource/gaegu`, which has English's letters and no

@@ -1,8 +1,10 @@
+import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { ARTICLES, NEWS } from './src/articles.ts';
 import { call, en, ko } from './src/i18n.ts';
+import { buildPrivacyMarkdown, renderPrivacyHtml } from './src/privacy.ts';
 
 const BASE_URL = 'https://lost.plus';
 const AUTH_URL = 'https://auth.lost.plus';
@@ -58,7 +60,7 @@ ${articlesHtml}
         </ul>
       </section>
       <footer>
-        <p>lost.plus · <a href="https://github.com/LPFchan">github</a> · <a href="https://twitter.com/ahrimeh">twitter</a> · <a href="/rss.xml">RSS</a> · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></p>
+        <p>lost.plus · <a href="https://github.com/LPFchan">github</a> · <a href="https://twitter.com/ahrimeh">twitter</a> · <a href="/privacy">privacy</a> · <a href="/rss.xml">RSS</a> · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></p>
       </footer>
     </main>`;
 }
@@ -146,6 +148,7 @@ function buildMarkdownEn(): string {
     '',
     `- GitHub: https://github.com/LPFchan`,
     `- Twitter: https://twitter.com/ahrimeh`,
+    `- Privacy: ${BASE_URL}/privacy`,
     `- RSS: ${BASE_URL}/rss.xml`,
     `- llms.txt: ${BASE_URL}/llms.txt`,
     '',
@@ -195,17 +198,24 @@ function buildMarkdownKo(): string {
     '',
     `- GitHub: https://github.com/LPFchan`,
     `- Twitter: https://twitter.com/ahrimeh`,
+    `- Privacy: ${BASE_URL}/privacy/ko`,
     `- RSS: ${BASE_URL}/rss.xml`,
     `- llms.txt: ${BASE_URL}/llms.txt`,
     '',
   ].join('\n');
 }
 
-/** Pre-render semantic HTML into index.html, inject JSON-LD, and emit index.md / index.ko.md. */
+/** Pre-render semantic HTML into index.html and privacy pages, inject JSON-LD, and emit Markdown. */
 function agentAndSeo(): Plugin {
   return {
     name: 'agent-and-seo',
     transformIndexHtml(html) {
+      if (html.includes('<!--PRIVACY:en-->')) {
+        return html.replace('<!--PRIVACY:en-->', renderPrivacyHtml('en'));
+      }
+      if (html.includes('<!--PRIVACY:ko-->')) {
+        return html.replace('<!--PRIVACY:ko-->', renderPrivacyHtml('ko'));
+      }
       return {
         html: html.replace('<!--PRERENDER-->', renderPrerenderHtml()),
         tags: [
@@ -221,6 +231,8 @@ function agentAndSeo(): Plugin {
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'index.md', source: buildMarkdownEn() });
       this.emitFile({ type: 'asset', fileName: 'index.ko.md', source: buildMarkdownKo() });
+      this.emitFile({ type: 'asset', fileName: 'privacy.md', source: buildPrivacyMarkdown('en') });
+      this.emitFile({ type: 'asset', fileName: 'privacy.ko.md', source: buildPrivacyMarkdown('ko') });
     },
   };
 }
@@ -233,6 +245,7 @@ function preloadGaegu(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
+        if (ctx.path.includes('privacy')) return [];
         const asset = Object.keys(ctx.bundle ?? {}).find((k) => /gaegu-latin-300-normal.*\.woff2$/.test(k));
         if (!asset) return [];
         return [{ tag: 'link', attrs: { rel: 'preload', href: `/${asset}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' }];
@@ -242,6 +255,15 @@ function preloadGaegu(): Plugin {
 }
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        privacy: resolve(import.meta.dirname, 'privacy/index.html'),
+        privacyKo: resolve(import.meta.dirname, 'privacy/ko/index.html'),
+      },
+    },
+  },
   plugins: [
     react(),
     agentAndSeo(),
