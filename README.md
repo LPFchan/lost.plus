@@ -61,8 +61,8 @@ is drawn in the browser.
 - `src/index.css` holds the look. Surfaces and inks are the yeowool palette;
   the thread and the red plus are the only colour. The type is Gaegu Light,
   bundled from `@fontsource/gaegu`, which has English's letters and no
-  others. Hangul is set in 나눔손글씨 암스테르담 (Naver, SIL Open Font
-  License), subset to the 2,350 common syllables in `src/fonts/`. Japanese
+  others. Hangul is set in 온글잎 긍정 (Ownglyph), subset to the 2,350 common
+  syllables in `src/fonts/`. Japanese
   is Yomogi, Chinese LXGW WenKai Light, Hindi Kalam Light, Arabic Playpen
   Sans Arabic Light, and every other language Playpen Sans Light, scaled to
   Gaegu's size. Each comes from its npm package and is fetched only for its

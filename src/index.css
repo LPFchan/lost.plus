@@ -8,15 +8,13 @@
   src: url('@fontsource/gaegu/files/gaegu-latin-300-normal.woff2') format('woff2');
 }
 
-/* Korean: 나눔손글씨 암스테르담 (Naver, OFL), cut down to everyday Hangul. It
-   is drawn small, so it is enlarged to sit with Gaegu, and it answers only
-   for Hangul: Latin in a Korean line stays in Gaegu. */
+/* Korean: 온글잎 긍정 (Ownglyph / VoyagerX), cut down to everyday Hangul. It
+   answers only for Hangul: Latin in a Korean line stays in Gaegu. */
 @font-face {
-  font-family: 'Nanum Amsterdam';
+  font-family: 'Ownglyph Positive';
   font-display: block;
-  size-adjust: 122%;
   unicode-range: U+AC00-D7A3;
-  src: url('./fonts/nanum-amsterdam-ko.woff2') format('woff2');
+  src: url('./fonts/ownglyph-positive-ko.woff2') format('woff2');
 }
 
 :root {
@@ -33,7 +31,7 @@
   --cap1: var(--tan);
   --cap2: #f3e7d8;
 
-  --hand: 'Nanum Amsterdam', 'Gaegu', 'Bradley Hand', cursive;
+  --hand: 'Ownglyph Positive', 'Gaegu', 'Bradley Hand', cursive;
   --fit: none; /* font-size-adjust */
   --gap: 0.03em; /* letter-spacing */
   --shade: rgb(33 24 17 / 0.2);
