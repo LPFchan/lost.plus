@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { ARTICLES, NEWS } from './src/articles.ts';
+import { FALLBACK_FEED } from './src/articles.ts';
 import { call, en, ko } from './src/i18n.ts';
 import { buildPrivacyMarkdown, renderPrivacyHtml } from './src/privacy.ts';
 
@@ -19,13 +19,20 @@ const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 function renderPrerenderHtml(): string {
-  const articlesHtml = ARTICLES.map(
-    (a) =>
-      `        <li><a href="/${esc(a.slug)}"><time datetime="${esc(a.date)}">${esc(a.date)}</time> — <strong>${esc(a.title)}</strong>: ${esc(a.en)}</a></li>`,
-  ).join('\n');
+  const articlesHtml = FALLBACK_FEED.articles
+    .map(
+      (a) =>
+        `        <li><a href="${esc(a.en.href)}"><time datetime="${esc(a.date)}">${esc(a.date)}</time> — <strong>${esc(a.en.title)}</strong>: ${esc(a.en.text)}</a></li>`,
+    )
+    .join('\n');
+  const newsHtml = FALLBACK_FEED.news
+    ? `<p><a href="${esc(FALLBACK_FEED.news.en.href)}"><strong>NEW</strong> ${esc(FALLBACK_FEED.news.en.title)}${FALLBACK_FEED.news.en.text ? `: ${esc(FALLBACK_FEED.news.en.text)}` : ''}</a></p>`
+    : '';
 
   return `<main class="prerender">
-      <p><a href="${esc(NEWS.en.href)}"><strong>NEW</strong> ${esc(NEWS.en.title)}: ${esc(NEWS.en.text)}</a></p>
+      <!-- blog:news -->
+      ${newsHtml}
+      <!-- /blog:news -->
       <header>
         <h1>${esc(clean(en.title))}</h1>
         <p>${esc(clean(en.tagline))}</p>
@@ -56,7 +63,9 @@ function renderPrerenderHtml(): string {
       <section>
         <h2>Research &amp; articles</h2>
         <ul>
+        <!-- blog:articles -->
 ${articlesHtml}
+        <!-- /blog:articles -->
         </ul>
       </section>
       <footer>
@@ -107,10 +116,10 @@ function buildJsonLd(): string {
 }
 
 function buildMarkdownEn(): string {
-  const articles = ARTICLES.map(
-    (a) => `- [${a.title}](${BASE_URL}/${a.slug}.md) (${a.date}): ${a.en}`,
-  ).join('\n');
-  const latest = ARTICLES[0];
+  const articles = FALLBACK_FEED.articles
+    .map((a) => `- [${a.en.title}](${BASE_URL}${a.en.mdHref}) (${a.date}): ${a.en.text}`)
+    .join('\n');
+  const latest = FALLBACK_FEED.news?.en;
 
   return [
     '---',
@@ -126,7 +135,9 @@ function buildMarkdownEn(): string {
     '',
     `> ${clean(en.tagline)}`,
     '',
-    ...(latest ? [`- **Latest**: [${NEWS.en.title}](${BASE_URL}/${latest.slug}.md) — ${NEWS.en.text}`] : []),
+    '<!-- blog:latest -->',
+    ...(latest ? [`- **Latest**: [${latest.title}](${BASE_URL}${latest.mdHref})${latest.text ? ` — ${latest.text}` : ''}`] : []),
+    '<!-- /blog:latest -->',
     `- **Join**: ${AUTH_URL}`,
     `- **Korean version**: ${BASE_URL}/index.ko.md`,
     `- **Site index for agents**: ${BASE_URL}/llms.txt`,
@@ -142,7 +153,9 @@ function buildMarkdownEn(): string {
     '',
     '## Research & articles',
     '',
+    '<!-- blog:articles -->',
     articles,
+    '<!-- /blog:articles -->',
     '',
     '## Links',
     '',
@@ -156,10 +169,10 @@ function buildMarkdownEn(): string {
 }
 
 function buildMarkdownKo(): string {
-  const articles = ARTICLES.map(
-    (a) => `- [${a.title}](${BASE_URL}/${a.slug}.ko.md) (${a.date}): ${a.ko}`,
-  ).join('\n');
-  const latest = ARTICLES[0];
+  const articles = FALLBACK_FEED.articles
+    .map((a) => `- [${a.ko.title}](${BASE_URL}${a.ko.mdHref}) (${a.date}): ${a.ko.text}`)
+    .join('\n');
+  const latest = FALLBACK_FEED.news?.ko;
 
   return [
     '---',
@@ -175,7 +188,9 @@ function buildMarkdownKo(): string {
     '',
     `> ${clean(ko.tagline)}`,
     '',
-    ...(latest ? [`- **최신 글**: [${NEWS.ko.title}](${BASE_URL}/${latest.slug}.ko.md) — ${NEWS.ko.text}`] : []),
+    '<!-- blog:latest -->',
+    ...(latest ? [`- **최신 글**: [${latest.title}](${BASE_URL}${latest.mdHref})${latest.text ? ` — ${latest.text}` : ''}`] : []),
+    '<!-- /blog:latest -->',
     `- **합류하기**: ${AUTH_URL}`,
     `- **English version**: ${BASE_URL}/index.md`,
     `- **에이전트용 사이트 인덱스**: ${BASE_URL}/llms.txt`,
@@ -192,7 +207,9 @@ function buildMarkdownKo(): string {
     '',
     '## Research & articles',
     '',
+    '<!-- blog:articles -->',
     articles,
+    '<!-- /blog:articles -->',
     '',
     '## Links',
     '',

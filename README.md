@@ -47,12 +47,12 @@ is drawn in the browser.
 - `src/App.tsx` is the page: the order of the scenes, and the two sheets laid
   over the paper (`Band`: tan and night), whose torn edges are a
   generated `clip-path`.
-- `src/articles.ts` holds `NEWS` (the plain strip pinned above the page,
-  set in Pretendard with an orange NEW) and `ARTICLES` (every blog post,
-  newest first, listed under "Research & articles" on the dark sheet at the
-  end of the page). Add a row in `src/articles.ts` when a post goes up.
-  Korean readers get the Korean line and the `?lang=ko` link, everyone else
-  the English one, since posts are only written in those two.
+- `src/articles.ts` defines the `FrontpageFeed` contract and local-dev
+  fallback for the top orange `NEW` strip and the "Research & articles" list
+  on the dark sheet. In production, `LPFchan/blog` builds `/_blog/articles.json`
+  on every deploy and the `lost-plus-blog` Worker injects `window.__LOST_PLUS_BLOG__`
+  (and rewrites the prerendered HTML/Markdown markers) on `/`, so publishing a
+  blog post automatically updates both sections with no manual edit here.
 - `vite.config.ts` pre-renders semantic HTML into `dist/index.html`, injects
   JSON-LD structured data, builds the static privacy pages at `/privacy` and
   `/privacy/ko` from `src/privacy.ts`, and emits `dist/index.md`,

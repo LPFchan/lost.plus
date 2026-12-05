@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import Thread from './Thread';
 import { tear, tearAround } from './ink';
 import { handReady, LANG } from './i18n';
-import { ARTICLES as ALL_ARTICLES, NEWS as ALL_NEWS } from './articles';
+import { readFrontpageFeed } from './articles';
 import { Plus } from './kit';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import Hero from './scenes/hero';
@@ -20,18 +20,23 @@ import Join from './scenes/join';
 // the phone call is shown to Korean readers alone (see `call` in i18n.ts)
 const KOREAN = LANG === 'ko';
 
-// the newest post on the blog, pinned above the page; the post only exists
-// in English and Korean, so every other language gets the English one
-const NEWS = KOREAN ? ALL_NEWS.ko : ALL_NEWS.en;
+// Live blog feed injected by the lost-plus-blog Worker on "/" (falls back in local dev).
+const FEED = readFrontpageFeed();
+
+// the newest post on the blog, pinned above the page; posts exist in English
+// and Korean, so every other language gets the English one
+const NEWS = FEED.news ? (KOREAN ? FEED.news.ko : FEED.news.en) : null;
 
 // everything on the blog, newest first, listed on a dark sheet near the end
-// of the page; add a row in src/articles.ts when a post goes up
-const ARTICLES = ALL_ARTICLES.map((a) => ({
-  date: a.date,
-  title: a.title,
-  href: KOREAN ? `/${a.slug}?lang=ko` : `/${a.slug}`,
-  text: KOREAN ? a.ko : a.en,
-}));
+const ARTICLES = FEED.articles.map((a) => {
+  const v = KOREAN ? a.ko : a.en;
+  return {
+    date: a.date,
+    title: v.title,
+    href: v.href,
+    text: v.text,
+  };
+});
 
 /** a sheet laid over the page: night runs edge to edge and is torn along
     its top and bottom, tan is a piece torn all round */
@@ -102,11 +107,13 @@ export default function App() {
     <main className={`page${ready ? ' ready' : ''}`} ref={page}>
       <Thread ready={ready} />
 
-      <a className="news" href={NEWS.href} lang={KOREAN ? 'ko' : 'en'}>
-        <b>NEW</b>
-        <span><strong>{NEWS.title}</strong>: {NEWS.text}</span>
-        <span aria-hidden="true">→</span>
-      </a>
+      {NEWS && (
+        <a className="news" href={NEWS.href} lang={KOREAN ? 'ko' : 'en'}>
+          <b>NEW</b>
+          <span><strong>{NEWS.title}</strong>{NEWS.text ? `: ${NEWS.text}` : ''}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
 
       <Hero />
       <Drift />
