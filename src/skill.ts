@@ -17,10 +17,10 @@ sandboxes into one account managed through Common Auth (\`https://auth.lost.plus
 - **Connects your machines**:
   - **Standard mode** (laptops, desktops, servers, NAS): manages SSH keys,
     host aliases, and a private Headscale/Tailscale mesh (\`*.tail.lost.plus\`).
-  - **Muse mode** (ephemeral or outbound-only VMs without \`sshd\`, Tailscale,
-    or FUSE): opens an outbound WebSocket tunnel (\`FleetRelay\`) to Auth without
-    touching \`~/.ssh/*\`, supporting \`fleet shell\`, \`fleet exec\`,
-    \`fleet forward\`, and \`fleet cp\`.
+  - **Muse mode** (ephemeral or rootless VMs without \`sshd\`, Tailscale, or
+    FUSE): client-only Fleet enrollment without touching \`~/.ssh/*\` — syncs
+    \`~/.agents\`, MCP servers, \`fleet passage\`, and live push-wake over
+    \`fleet wake\`.
 - **Shared services behind one login**: connect Google, iCloud, or Microsoft
   once for agent MCP tools, share self-hosted files (\`https://shares.lost.plus\`),
   and manage a self-hosted photo library (\`https://photos.lost.plus\`).
@@ -63,9 +63,9 @@ Enrollment is strictly operator-controlled:
    - Run \`fleet sync\`. Once enrolled, Fleet automatically writes the full,
      account-specific \`fleet\` skill (\`~/.agents/skills/fleet/SKILL.md\`),
      \`AGENTS.md\`, skills, and MCP configuration onto the machine.
-   - On a Muse VM without user systemd, run \`fleet relay --ensure\` (and call
-     it from a scheduled job if the VM is replaced on idle) to keep the
-     outbound tunnel connected.
+   - On a Muse VM without user systemd, run \`fleet wake --ensure\` (and call
+     it from a scheduled job if the VM is replaced on idle) to keep live push
+     sync connected.
 
 ## More public pages
 
