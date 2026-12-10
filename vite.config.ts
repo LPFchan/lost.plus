@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { FALLBACK_FEED } from './src/articles.ts';
 import { call, en, ko } from './src/i18n.ts';
 import { buildPrivacyMarkdown, renderPrivacyHtml } from './src/privacy.ts';
+import { buildSkillMarkdown } from './src/skill.ts';
 
 const BASE_URL = 'https://lost.plus';
 const AUTH_URL = 'https://auth.lost.plus';
@@ -69,7 +70,7 @@ ${articlesHtml}
         </ul>
       </section>
       <footer>
-        <p>lost.plus · <a href="https://github.com/LPFchan">github</a> · <a href="https://twitter.com/ahrimeh">twitter</a> · <a href="/privacy">privacy</a> · <a href="/rss.xml">RSS</a> · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></p>
+        <p>lost.plus · <a href="https://github.com/LPFchan">github</a> · <a href="https://twitter.com/ahrimeh">twitter</a> · <a href="/privacy">privacy</a> · <a href="/rss.xml">RSS</a> · <a href="/index.md">Markdown</a> · <a href="/skill.md">SKILL.md</a> · <a href="/llms.txt">llms.txt</a></p>
       </footer>
     </main>`;
 }
@@ -139,6 +140,7 @@ function buildMarkdownEn(): string {
     ...(latest ? [`- **Latest**: [${latest.title}](${BASE_URL}${latest.mdHref})${latest.text ? ` — ${latest.text}` : ''}`] : []),
     '<!-- /blog:latest -->',
     `- **Join**: ${AUTH_URL}`,
+    `- **Agent intro skill**: ${BASE_URL}/skill.md`,
     `- **Korean version**: ${BASE_URL}/index.ko.md`,
     `- **Site index for agents**: ${BASE_URL}/llms.txt`,
     '',
@@ -163,6 +165,7 @@ function buildMarkdownEn(): string {
     `- Twitter: https://twitter.com/ahrimeh`,
     `- Privacy: ${BASE_URL}/privacy`,
     `- RSS: ${BASE_URL}/rss.xml`,
+    `- SKILL.md: ${BASE_URL}/skill.md`,
     `- llms.txt: ${BASE_URL}/llms.txt`,
     '',
   ].join('\n');
@@ -192,6 +195,7 @@ function buildMarkdownKo(): string {
     ...(latest ? [`- **최신 글**: [${latest.title}](${BASE_URL}${latest.mdHref})${latest.text ? ` — ${latest.text}` : ''}`] : []),
     '<!-- /blog:latest -->',
     `- **합류하기**: ${AUTH_URL}`,
+    `- **에이전트용 소개 (SKILL.md)**: ${BASE_URL}/skill.md`,
     `- **English version**: ${BASE_URL}/index.md`,
     `- **에이전트용 사이트 인덱스**: ${BASE_URL}/llms.txt`,
     '',
@@ -217,6 +221,7 @@ function buildMarkdownKo(): string {
     `- Twitter: https://twitter.com/ahrimeh`,
     `- Privacy: ${BASE_URL}/privacy/ko`,
     `- RSS: ${BASE_URL}/rss.xml`,
+    `- SKILL.md: ${BASE_URL}/skill.md`,
     `- llms.txt: ${BASE_URL}/llms.txt`,
     '',
   ].join('\n');
@@ -250,6 +255,7 @@ function agentAndSeo(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'index.ko.md', source: buildMarkdownKo() });
       this.emitFile({ type: 'asset', fileName: 'privacy.md', source: buildPrivacyMarkdown('en') });
       this.emitFile({ type: 'asset', fileName: 'privacy.ko.md', source: buildPrivacyMarkdown('ko') });
+      this.emitFile({ type: 'asset', fileName: 'skill.md', source: buildSkillMarkdown() });
     },
   };
 }

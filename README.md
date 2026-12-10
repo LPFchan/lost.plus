@@ -56,8 +56,9 @@ is drawn in the browser.
 - `vite.config.ts` pre-renders semantic HTML into `dist/index.html`, injects
   JSON-LD structured data, builds the static privacy pages at `/privacy` and
   `/privacy/ko` from `src/privacy.ts`, and emits `dist/index.md`,
-  `dist/index.ko.md`, `dist/privacy.md`, and `dist/privacy.ko.md` so crawlers
-  and Markdown-preferring agents can read the site without executing JavaScript.
+  `dist/index.ko.md`, `dist/privacy.md`, `dist/privacy.ko.md`, and
+  `dist/skill.md` (from `src/skill.ts`) so crawlers and Markdown-preferring
+  agents can read the site without executing JavaScript.
 - `src/index.css` holds the look. Surfaces and inks are the yeowool palette;
   the thread and the red plus are the only colour. The type is Gaegu Light,
   bundled from `@fontsource/gaegu`, which has English's letters and no
