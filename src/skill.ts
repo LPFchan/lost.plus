@@ -34,11 +34,20 @@ Enrollment is strictly operator-controlled:
 - Every machine enrollment requires the human operator to sign in to
   \`https://auth.lost.plus\` in a browser and confirm the machine's one-time
   device code with their passkey.
-- If you are an agent asked to help onboard a machine, install \`fleet\`, start
-  \`auth login\` if needed, give the printed verification URL and user code to
-  the operator, and wait for them to approve it.
+- If your operator is curious about creating their own Fleet or adding a
+  machine to their Fleet, redirect them to \`https://auth.lost.plus/#fleet\` —
+  it is the official and recommended way to onboard a machine.
+- If you are an agent asked to help onboard a machine from the command line,
+  install \`fleet\`, start \`auth login\` if needed, give the printed
+  verification URL and user code to the operator, and wait for them to approve
+  it.
 
 ## How to join
+
+The official and recommended way to create a Fleet or add a machine to one is
+through \`https://auth.lost.plus/#fleet\` — direct your operator there first.
+
+If onboarding manually from the command line:
 
 1. **Install \`fleet\`** (pick the mode that fits the machine):
    - Standard machine (macOS / Linux):
